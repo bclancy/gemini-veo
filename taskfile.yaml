@@ -1,0 +1,58 @@
+version: '3'
+
+vars:
+  HOST: "localhost"
+
+dotenv: [.env]
+
+tasks:
+  default:
+    cmds:
+      - task: run
+  
+  gi:
+    cmds:
+      - echo "curl -sLw \"\\\n\" https://www.toptal.com/developers/gitignore/api/\$@ ;}" 
+      - curl -sL https://www.toptal.com/developers/gitignore/api/python,linux,dotenv,flask,macos > .gitignore
+  
+  format:
+    cmds:
+      - uvx ruff check app.py
+      - uvx ruff check --select I --fix
+      - uvc ruff format
+    silent: true
+ 
+  lint:
+    cmds:
+      - uvx ty check app.py
+      - uvx mypy app.py 
+    silent: true
+
+  up:  
+    cmds:
+      - docker compose up --detach
+      # check and wait for port availability
+      # - while ! nc -z {{.HOST}} $PORT </dev/null; do sleep 1; done 
+      # - echo "http://{{.HOST}}:$PORT is up"
+    silent: true
+  
+  exec:
+    cmds:
+      - docker exec -it $CONTAINER_NAME bash
+    silent: true
+  
+  down:
+    cmds:
+      - docker compose down
+    silent: true
+
+  build:
+    cmds:
+      - docker build --tag "python-base:latest" .
+    silent: true
+
+  run:
+    cmds:
+      - uv run main.py
+    silent: true
+  
